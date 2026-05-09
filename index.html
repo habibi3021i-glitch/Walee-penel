@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WALEE BRAND - Admin Panel</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #111111;
+            --secondary: #D4AF37;
+            --bg: #f4f6f9;
+            --sidebar: #1e1e2d;
+            --text: #333;
+            --white: #fff;
+            --border: #e0e0e0;
+            --success: #28a745;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--sidebar); color: var(--white); display: flex; flex-direction: column; transition: 0.3s; z-index: 1000; }
+        .sidebar-header { padding: 20px; font-size: 1.5rem; font-weight: 700; text-align: center; border-bottom: 1px solid #333; color: var(--secondary); letter-spacing: 1px; }
+        .nav-links { list-style: none; padding: 10px 0; flex: 1; overflow-y: auto; }
+        .nav-links li { padding: 15px 25px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 15px; font-size: 0.95rem; border-left: 3px solid transparent;}
+        .nav-links li:hover, .nav-links li.active { background-color: #2b2b40; border-left-color: var(--secondary); color: var(--secondary); }
+        .nav-links i { font-size: 1.2rem; width: 25px; text-align: center; }
+
+        /* Main Content */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .topbar { background: var(--white); padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .menu-toggle { font-size: 1.5rem; cursor: pointer; display: none; }
+        .content-area { padding: 25px; flex: 1; overflow-y: auto; }
+
+        /* Sections */
+        .section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards & Dashboard */
+        .card { background: var(--white); padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 25px; }
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .dash-card { background: var(--white); padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; align-items: center; gap: 20px; border-bottom: 4px solid var(--secondary);}
+        .dash-card i { font-size: 2.5rem; color: var(--secondary); }
+        .dash-card h3 { font-size: 1.8rem; margin-top: 5px; color: var(--primary); }
+        .dash-card p { color: #777; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;}
+
+        /* Tables */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        table th, table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: middle;}
+        table th { background: #f8f9fa; font-weight: 600; color: #555; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+        table img { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; font-family: inherit;}
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: #333; }
+        .btn-success { background: var(--success); color: var(--white); }
+        .btn-danger { background: var(--danger); color: var(--white); }
+        .btn-info { background: var(--info); color: var(--white); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.85rem; color: #555; }
+        .form-control { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 0.9rem; transition: 0.3s; }
+        .form-control:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(17,17,17,0.1); }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+        .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
+        .form-col { flex: 1; min-width: 200px; }
+
+        /* Modals */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 2000; backdrop-filter: blur(3px);}
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: var(--white); width: 95%; max-width: 800px; max-height: 90vh; overflow-y: auto; border-radius: 8px; padding: 30px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2);}
+        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #888; }
+        .close-btn:hover { color: var(--danger); }
+
+        /* Toast */
+        #toast { position: fixed; bottom: -50px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 12px 25px; border-radius: 30px; transition: 0.3s; z-index: 3000; font-size: 0.9rem; font-weight: 500;}
+        #toast.show { bottom: 30px; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sidebar { position: fixed; left: -260px; height: 100%; }
+            .sidebar.active { left: 0; }
+            .menu-toggle { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">WALEE ADMIN</div>
+        <ul class="nav-links">
+            <li class="active" onclick="switchTab('dashboard', this)"><i class="fas fa-home"></i> Dashboard</li>
+            <li onclick="switchTab('products', this)"><i class="fas fa-tshirt"></i> Manage Products</li>
+            <li onclick="switchTab('categories', this)"><i class="fas fa-tags"></i> Categories</li>
+            <li onclick="switchTab('orders', this)"><i class="fas fa-shopping-cart"></i> Orders</li>
+            <li onclick="switchTab('settings', this)"><i class="fas fa-cog"></i> Website Settings</li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></div>
+            <div style="font-weight: 600; font-size: 1.1rem;">Admin Control Panel</div>
+            <div><span style="background:var(--success); width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:5px;"></span> Live Firebase</div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <h2 style="margin-bottom: 20px;">Overview</h2>
+                <div class="dash-grid">
+                    <div class="dash-card">
+                        <i class="fas fa-box-open"></i>
+                        <div><p>Total Products</p><h3 id="count-products">0</h3></div>
+                    </div>
+                    <div class="dash-card">
+                        <i class="fas fa-list"></i>
+                        <div><p>Categories</p><h3 id="count-categories">0</h3></div>
+                    </div>
+                    <div class="dash-card">
+                        <i class="fas fa-shopping-bag"></i>
+                        <div><p>Total Orders</p><h3 id="count-orders">0</h3></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div id="products" class="section">
+                <div class="flex-between" style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Manage Products</h2>
+                    <button class="btn btn-primary" onclick="openProductModal()"><i class="fas fa-plus"></i> Add New Product</button>
+                </div>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Wholesale</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body">
+                                <tr><td colspan="6" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Section -->
+            <div id="categories" class="section">
+                <div class="flex-between" style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Manage Categories</h2>
+                    <button class="btn btn-primary" onclick="openCategoryModal()"><i class="fas fa-plus"></i> Add Category</button>
+                </div>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Category Name</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categories-table-body">
+                                <tr><td colspan="3" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="orders" class="section">
+                <h2 style="margin-bottom: 20px;">Customer Orders</h2>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer Info</th>
+                                    <th>Items Details</th>
+                                    <th>Pricing (Rs.)</th>
+                                    <th>Status Control</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body">
+                                <tr><td colspan="5" class="text-center">No orders found.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="section">
+                <h2 style="margin-bottom: 20px;">Website Settings</h2>
+                
+                <form id="settings-form" onsubmit="saveSettings(event)">
+                    <div class="card">
+                        <h3 style="margin-bottom:15px; font-size:1.1rem; border-bottom:1px solid #eee; padding-bottom:10px;"><i class="fas fa-image"></i> Home Page Banner</h3>
+                        <div class="form-group">
+                            <label>Hero Banner Image (Upload from Gallery OR Paste URL)</label>
+                            <div style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center; flex-wrap: wrap;">
+                                <label for="banner-upload" class="btn btn-info" style="cursor: pointer; margin: 0;">
+                                    <i class="fas fa-cloud-upload-alt"></i> Select from Gallery
+                                </label>
+                                <input type="file" id="banner-upload" accept="image/*" style="display: none;" onchange="uploadBannerToImgBB(event)">
+                                <span id="banner-upload-status" style="font-size: 0.85rem; font-weight: bold;"></span>
+                            </div>
+                            <input type="text" id="set-banner" class="form-control" placeholder="https://image-url.com/img.jpg">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-col form-group">
+                                <label>Hero Title</label>
+                                <input type="text" id="set-title" class="form-control" placeholder="Elegance Redefined">
+                            </div>
+                            <div class="form-col form-group">
+                                <label>Hero Subtitle</label>
+                                <input type="text" id="set-subtitle" class="form-control" placeholder="Discover Our Premium Collection">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Static Pages (About & Privacy) -->
+                    <div class="card">
+                        <h3 style="margin-bottom:15px; font-size:1.1rem; border-bottom:1px solid #eee; padding-bottom:10px;"><i class="fas fa-file-alt"></i> Static Pages (About & Privacy)</h3>
+                        <div class="form-group">
+                            <label>About Us Text</label>
+                            <textarea id="set-about" class="form-control" placeholder="Write about your brand..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Privacy Policy Text</label>
+                            <textarea id="set-privacy" class="form-control" placeholder="Write your privacy policy..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="card">
+                        <h3 style="margin-bottom:15px; font-size:1.1rem; border-bottom:1px solid #eee; padding-bottom:10px;"><i class="fas fa-share-nodes"></i> Social Media Links</h3>
+                        <div class="form-row">
+                            <div class="form-col form-group">
+                                <label><i class="fab fa-facebook" style="color:#1877F2;"></i> Facebook URL</label>
+                                <input type="url" id="set-facebook" class="form-control" placeholder="https://facebook.com/yourpage">
+                            </div>
+                            <div class="form-col form-group">
+                                <label><i class="fab fa-instagram" style="color:#E1306C;"></i> Instagram URL</label>
+                                <input type="url" id="set-instagram" class="form-control" placeholder="https://instagram.com/yourprofile">
+                            </div>
+                            <div class="form-col form-group">
+                                <label><i class="fab fa-tiktok" style="color:#000000;"></i> TikTok URL</label>
+                                <input type="url" id="set-tiktok" class="form-control" placeholder="https://tiktok.com/@yourprofile">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom:15px; font-size:1.1rem; border-bottom:1px solid #eee; padding-bottom:10px;"><i class="fas fa-truck"></i> Delivery Settings</h3>
+                        <div class="form-group">
+                            <label>Standard Delivery Charges for COD (Rs.) <small style="color:var(--success);">(Online Payment is Free)</small></label>
+                            <input type="number" id="set-delivery" class="form-control" placeholder="e.g. 200">
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom:15px; font-size:1.1rem; border-bottom:1px solid #eee; padding-bottom:10px;"><i class="fas fa-address-book"></i> Contact Details</h3>
+                        <div class="form-row">
+                            <div class="form-col form-group">
+                                <label>WhatsApp Number (e.g. 923001234567)</label>
+                                <input type="text" id="set-phone" class="form-control" required>
+                            </div>
+                            <div class="form-col form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="set-email" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Physical Address</label>
+                            <input type="text" id="set-address" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom:15px; font-size:1.1rem; border-bottom:1px solid #eee; padding-bottom:10px;"><i class="fas fa-money-check-alt"></i> Payment Accounts</h3>
+                        <div class="form-row">
+                            <div class="form-col form-group">
+                                <label>EasyPaisa Account Title</label>
+                                <input type="text" id="set-ep-title" class="form-control">
+                            </div>
+                            <div class="form-col form-group">
+                                <label>EasyPaisa Account Number</label>
+                                <input type="text" id="set-ep-num" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-col form-group">
+                                <label>JazzCash Account Title</label>
+                                <input type="text" id="set-jc-title" class="form-control">
+                            </div>
+                            <div class="form-col form-group">
+                                <label>JazzCash Account Number</label>
+                                <input type="text" id="set-jc-num" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="font-size:1rem; padding:12px 30px;"><i class="fas fa-save"></i> Save All Settings</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-box">
+            <i class="fas fa-times close-btn" onclick="closeModal('productModal')"></i>
+            <h2 id="pm-title" style="margin-bottom: 20px;">Add New Product</h2>
+            <form id="product-form" onsubmit="saveProduct(event)">
+                <input type="hidden" id="p-id">
+                
+                <div class="form-group">
+                    <label>Product Name / Title</label>
+                    <input type="text" id="p-name" class="form-control" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col form-group">
+                        <label>Select Category</label>
+                        <select id="p-cat" class="form-control" required></select>
+                    </div>
+                    <div class="form-col form-group">
+                        <label>Available Sizes (Optional - Comma separated)</label>
+                        <input type="text" id="p-sizes" class="form-control" placeholder="e.g. S, M, L">
+                    </div>
+                </div>
+
+                <!-- NEW: Sort Order Input -->
+                <div class="form-group" style="background:#fff9e6; border-left:4px solid var(--secondary); padding:10px 15px; border-radius:4px;">
+                    <label style="color:#856404;"><i class="fas fa-sort-numeric-down"></i> Sort Order / Position Number (Optional)</label>
+                    <input type="number" id="p-sort" class="form-control" placeholder="e.g., 1 (To show this product on Top)">
+                    <small style="color:#666; font-size:0.75rem; display:block; margin-top:5px;">Products with lower numbers (1, 2, 3...) appear first. Leave empty for default order.</small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-col form-group">
+                        <label>Retail Price (Rs.)</label>
+                        <input type="number" id="p-price" class="form-control" required>
+                    </div>
+                    <div class="form-col form-group">
+                        <label>Old Price (Optional - for SALE strike-through)</label>
+                        <input type="number" id="p-oldprice" class="form-control">
+                    </div>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 15px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #c8e6c9;">
+                    <h4 style="color:#2e7d32; margin-bottom:10px; font-size:0.9rem;"><i class="fas fa-box"></i> Wholesale Settings (Optional)</h4>
+                    <div class="form-row">
+                        <div class="form-col form-group" style="margin:0;">
+                            <label>Wholesale Price (Rs.)</label>
+                            <input type="number" id="p-wprice" class="form-control" placeholder="e.g. 2200">
+                        </div>
+                        <div class="form-col form-group" style="margin:0;">
+                            <label>Minimum Quantity for Wholesale</label>
+                            <input type="number" id="p-wqty" class="form-control" placeholder="e.g. 10">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ImgBB Direct Upload Integration for Products -->
+                <div class="form-group">
+                    <label>Product Images (Upload Multiple Images directly from Gallery)</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;">
+                        <label for="img-upload" class="btn btn-info" style="cursor: pointer; margin: 0; min-width: 150px; justify-content: center;">
+                            <i class="fas fa-images"></i> Open Gallery / Files
+                        </label>
+                        <input type="file" id="img-upload" name="images[]" accept="image/*" multiple="multiple" style="display: none;" onchange="uploadImagesToImgBB(event)">
+                        <span id="upload-status" style="font-size: 0.85rem; color: var(--success); font-weight: bold;"></span>
+                    </div>
+                    <textarea id="p-imgs" class="form-control" required placeholder="https://img1.jpg, https://img2.jpg (Comma separated URLs)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Product Description (Optional)</label>
+                    <textarea id="p-desc" class="form-control"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fas fa-save"></i> Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal-box" style="max-width: 400px;">
+            <i class="fas fa-times close-btn" onclick="closeModal('categoryModal')"></i>
+            <h2 id="cm-title" style="margin-bottom: 20px;">Add Category</h2>
+            <form id="category-form" onsubmit="saveCategory(event)">
+                <input type="hidden" id="c-id">
+                <div class="form-group">
+                    <label>Category ID (e.g. c1, c2) - Must be unique</label>
+                    <input type="text" id="c-key" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Category Name (e.g. Unstitched Suits)</label>
+                    <input type="text" id="c-name" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fas fa-save"></i> Save Category</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast">Message</div>
+
+    <!-- FIREBASE SDK & APP LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getDatabase, ref, onValue, set, push, remove, update } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCD0LAjeWGD1cKChcMNht8DeCzMBCEavM",
+            authDomain: "walee-675fa.firebaseapp.com",
+            databaseURL: "https://walee-675fa-default-rtdb.firebaseio.com",
+            projectId: "walee-675fa",
+            storageBucket: "walee-675fa.firebasestorage.app",
+            messagingSenderId: "313212873773",
+            appId: "1:313212873773:web:64b5247b32eef109905ca4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Global State
+        let adminData = {
+            products: {},
+            categories: {},
+            settings: {},
+            orders: {}
+        };
+
+        // --- FETCH REALTIME DATA ---
+        onValue(ref(db, '/'), (snapshot) => {
+            const data = snapshot.val() || {};
+            
+            // Format data ensuring objects
+            adminData.products = data.products || {};
+            if (Array.isArray(adminData.products)) {
+                let obj = {}; adminData.products.forEach(p => { if(p) obj[p.id] = p; });
+                adminData.products = obj;
+            }
+
+            adminData.categories = data.categories || {};
+            if (Array.isArray(adminData.categories)) {
+                let obj = {}; adminData.categories.forEach(c => { if(c) obj[c.id] = c; });
+                adminData.categories = obj;
+            }
+
+            adminData.settings = data.settings || { accounts: { easypaisa:{}, jazzcash:{} }, deliveryCharge: 200 };
+            adminData.orders = data.orders || {};
+
+            // Update Dash Stats
+            document.getElementById('count-products').innerText = Object.keys(adminData.products).length;
+            document.getElementById('count-categories').innerText = Object.keys(adminData.categories).length;
+            document.getElementById('count-orders').innerText = Object.keys(adminData.orders).length;
+
+            renderProducts();
+            renderCategories();
+            populateSettingsForm();
+            renderOrders();
+        });
+
+        // --- 1. RENDER PRODUCTS ---
+        function renderProducts() {
+            const tbody = document.getElementById('products-table-body');
+            const catSelect = document.getElementById('p-cat');
+            tbody.innerHTML = ''; catSelect.innerHTML = '';
+
+            // Populate Category Dropdown
+            Object.values(adminData.categories).forEach(c => {
+                catSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+            });
+
+            const keys = Object.keys(adminData.products);
+            if (keys.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">No products found. Add one!</td></tr>';
+                return;
+            }
+
+            // Reverse to show newest first
+            keys.reverse().forEach(key => {
+                const p = adminData.products[key];
+                const img = (p.img && p.img.length > 0) ? p.img[0] : '';
+                const catName = adminData.categories[p.cat] ? adminData.categories[p.cat].name : p.cat;
+                const wholesaleTxt = p.wholesalePrice ? `<span style="color:var(--success); font-weight:bold;">Rs.${p.wholesalePrice}</span> (Min: ${p.wholesaleMinQty})` : `<span style="color:#999;">None</span>`;
+                
+                // Show Sort Order in UI if exists
+                const sortTxt = (p.sortOrder !== undefined && p.sortOrder !== null && p.sortOrder !== '') ? ` | Sort Pos: <b style="color:var(--secondary);">${p.sortOrder}</b>` : '';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><img src="${img}" alt="img"></td>
+                        <td><strong>${p.name}</strong><br><small style="color:#777;">ID: ${key}${sortTxt}</small></td>
+                        <td><span style="background:#eee; padding:3px 8px; border-radius:3px; font-size:0.8rem;">${catName}</span></td>
+                        <td><b style="color:var(--primary);">Rs.${p.price}</b></td>
+                        <td>${wholesaleTxt}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="editProduct('${key}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProduct('${key}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.saveProduct = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('p-id').value || push(ref(db, 'products')).key; // Create ID if new
+            
+            // Format images and sizes
+            const imgArray = document.getElementById('p-imgs').value.split(',').map(s => s.trim()).filter(s => s);
+            const sizesRaw = document.getElementById('p-sizes').value.split(',').map(s => s.trim()).filter(s => s);
+            const sizesArray = sizesRaw.length > 0 ? sizesRaw : []; 
+            
+            const wPrice = document.getElementById('p-wprice').value;
+            const wQty = document.getElementById('p-wqty').value;
+            const oldP = document.getElementById('p-oldprice').value;
+            const sortVal = document.getElementById('p-sort').value; // NEW: Sort value
+
+            const productData = {
+                id: id,
+                name: document.getElementById('p-name').value,
+                cat: document.getElementById('p-cat').value,
+                price: parseInt(document.getElementById('p-price').value),
+                desc: document.getElementById('p-desc').value || '',
+                img: imgArray,
+                sizes: sizesArray
+            };
+
+            if(oldP) productData.oldPrice = parseInt(oldP);
+            if(wPrice && wQty) {
+                productData.wholesalePrice = parseInt(wPrice);
+                productData.wholesaleMinQty = parseInt(wQty);
+            }
+            if(sortVal !== '') {
+                productData.sortOrder = Number(sortVal); // Save as number for proper sorting
+            } else {
+                productData.sortOrder = ""; // Empty if not set
+            }
+
+            set(ref(db, 'products/' + id), productData)
+                .then(() => { showToast('Product Saved!'); closeModal('productModal'); })
+                .catch(err => alert("Error: " + err));
+        }
+
+        window.editProduct = function(id) {
+            const p = adminData.products[id];
+            if(!p) return;
+            document.getElementById('pm-title').innerText = "Edit Product";
+            document.getElementById('p-id').value = id;
+            document.getElementById('p-name').value = p.name || '';
+            document.getElementById('p-cat').value = p.cat || '';
+            document.getElementById('p-price').value = p.price || '';
+            document.getElementById('p-oldprice').value = p.oldPrice || '';
+            document.getElementById('p-wprice').value = p.wholesalePrice || '';
+            document.getElementById('p-wqty').value = p.wholesaleMinQty || '';
+            document.getElementById('p-sizes').value = p.sizes ? p.sizes.join(', ') : '';
+            document.getElementById('p-imgs').value = p.img ? p.img.join(', ') : '';
+            document.getElementById('p-desc').value = p.desc || '';
+            
+            // Populate Sort Order
+            document.getElementById('p-sort').value = (p.sortOrder !== undefined && p.sortOrder !== null) ? p.sortOrder : '';
+            
+            document.getElementById('upload-status').innerHTML = ''; 
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        window.deleteProduct = function(id) {
+            if(confirm("Are you sure you want to delete this product?")) {
+                remove(ref(db, 'products/' + id))
+                    .then(() => showToast('Product Deleted!'));
+            }
+        }
+
+        // --- IMGBB UPLOAD LOGIC (API) ---
+        const IMGBB_API_KEY = 'fe701c3fb5b5c34fbb47c93892337310';
+
+        window.uploadImagesToImgBB = async function(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            const urlTextArea = document.getElementById('p-imgs');
+            const statusText = document.getElementById('upload-status');
+
+            let totalFiles = files.length;
+            let uploadedCount = 0;
+
+            statusText.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Uploading 0 of ${totalFiles}...`;
+            statusText.style.color = 'var(--info)';
+
+            try {
+                for (let file of files) {
+                    let formData = new FormData();
+                    formData.append('image', file);
+                    let response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                    let data = await response.json();
+                    
+                    if (data.success) {
+                        let imgUrl = data.data.url;
+                        let currentVal = urlTextArea.value.trim();
+                        if (currentVal && !currentVal.endsWith(',')) urlTextArea.value = currentVal + ', \n' + imgUrl;
+                        else urlTextArea.value = currentVal + imgUrl;
+                        
+                        uploadedCount++;
+                        statusText.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Uploading ${uploadedCount} of ${totalFiles}...`;
+                    } else throw new Error('ImgBB Upload Failed');
+                }
+                statusText.innerHTML = '<i class="fas fa-check-circle"></i> All successful!';
+                statusText.style.color = 'var(--success)';
+            } catch (err) {
+                statusText.innerHTML = '<i class="fas fa-times-circle"></i> Failed!';
+                statusText.style.color = 'var(--danger)';
+            }
+            event.target.value = '';
+            setTimeout(() => { statusText.innerHTML = ''; }, 4000);
+        }
+
+        window.uploadBannerToImgBB = async function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const bannerInput = document.getElementById('set-banner');
+            const statusText = document.getElementById('banner-upload-status');
+
+            statusText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            statusText.style.color = 'var(--info)';
+
+            try {
+                let formData = new FormData();
+                formData.append('image', file);
+                let response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                let data = await response.json();
+                
+                if (data.success) {
+                    bannerInput.value = data.data.url;
+                    statusText.innerHTML = '<i class="fas fa-check-circle"></i> Successful!';
+                    statusText.style.color = 'var(--success)';
+                } else throw new Error('Failed');
+            } catch (err) {
+                statusText.innerHTML = '<i class="fas fa-times-circle"></i> Failed!';
+                statusText.style.color = 'var(--danger)';
+            }
+            event.target.value = '';
+            setTimeout(() => { statusText.innerHTML = ''; }, 3000);
+        }
+
+        // --- 2. RENDER CATEGORIES ---
+        function renderCategories() {
+            const tbody = document.getElementById('categories-table-body');
+            tbody.innerHTML = '';
+            const keys = Object.keys(adminData.categories);
+            
+            if(keys.length === 0) { tbody.innerHTML = '<tr><td colspan="3" class="text-center">No categories found.</td></tr>'; return; }
+
+            keys.forEach(key => {
+                const c = adminData.categories[key];
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${c.id}</strong></td>
+                        <td>${c.name}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="editCategory('${key}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteCategory('${key}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.saveCategory = function(e) {
+            e.preventDefault();
+            const originalId = document.getElementById('c-id').value;
+            const newId = document.getElementById('c-key').value.trim();
+            const name = document.getElementById('c-name').value;
+
+            if (originalId && originalId !== newId) { remove(ref(db, 'categories/' + originalId)); }
+            
+            set(ref(db, 'categories/' + newId), { id: newId, name: name })
+                .then(() => { showToast('Category Saved!'); closeModal('categoryModal'); });
+        }
+
+        window.editCategory = function(id) {
+            const c = adminData.categories[id];
+            document.getElementById('cm-title').innerText = "Edit Category";
+            document.getElementById('c-id').value = id;
+            document.getElementById('c-key').value = c.id;
+            document.getElementById('c-name').value = c.name;
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        window.deleteCategory = function(id) {
+            if(confirm("Are you sure? Products in this category will lose their link.")) {
+                remove(ref(db, 'categories/' + id)).then(() => showToast('Category Deleted!'));
+            }
+        }
+
+        // --- 3. RENDER SETTINGS ---
+        function populateSettingsForm() {
+            const s = adminData.settings;
+            document.getElementById('set-banner').value = s.heroBanner || '';
+            document.getElementById('set-title').value = s.heroTitle || '';
+            document.getElementById('set-subtitle').value = s.heroSubtitle || '';
+            
+            document.getElementById('set-about').value = s.aboutText || '';
+            document.getElementById('set-privacy').value = s.privacyText || '';
+            document.getElementById('set-facebook').value = s.facebookUrl || '';
+            document.getElementById('set-instagram').value = s.instagramUrl || '';
+            document.getElementById('set-tiktok').value = s.tiktokUrl || '';
+            
+            document.getElementById('set-delivery').value = s.deliveryCharge !== undefined ? s.deliveryCharge : '200';
+            document.getElementById('set-phone').value = s.phone || '';
+            document.getElementById('set-email').value = s.email || '';
+            document.getElementById('set-address').value = s.address || '';
+            
+            if(s.accounts) {
+                if(s.accounts.easypaisa) {
+                    document.getElementById('set-ep-title').value = s.accounts.easypaisa.title || '';
+                    document.getElementById('set-ep-num').value = s.accounts.easypaisa.number || '';
+                }
+                if(s.accounts.jazzcash) {
+                    document.getElementById('set-jc-title').value = s.accounts.jazzcash.title || '';
+                    document.getElementById('set-jc-num').value = s.accounts.jazzcash.number || '';
+                }
+            }
+        }
+
+        window.saveSettings = function(e) {
+            e.preventDefault();
+            const s = {
+                heroBanner: document.getElementById('set-banner').value,
+                heroTitle: document.getElementById('set-title').value,
+                heroSubtitle: document.getElementById('set-subtitle').value,
+                
+                aboutText: document.getElementById('set-about').value,
+                privacyText: document.getElementById('set-privacy').value,
+                facebookUrl: document.getElementById('set-facebook').value,
+                instagramUrl: document.getElementById('set-instagram').value,
+                tiktokUrl: document.getElementById('set-tiktok').value,
+
+                deliveryCharge: parseInt(document.getElementById('set-delivery').value) || 0,
+                phone: document.getElementById('set-phone').value,
+                email: document.getElementById('set-email').value,
+                address: document.getElementById('set-address').value,
+                payment_methods: { cod: true, easypaisa: true, jazzcash: true },
+                accounts: {
+                    easypaisa: { title: document.getElementById('set-ep-title').value, number: document.getElementById('set-ep-num').value },
+                    jazzcash: { title: document.getElementById('set-jc-title').value, number: document.getElementById('set-jc-num').value }
+                }
+            };
+            set(ref(db, 'settings'), s).then(() => showToast('Settings Updated Successfully!'));
+        }
+
+        // --- 4. RENDER ORDERS (Advanced Layout with Images) ---
+        function renderOrders() {
+            const tbody = document.getElementById('orders-table-body');
+            tbody.innerHTML = '';
+            const keys = Object.keys(adminData.orders);
+            
+            if(keys.length === 0) { 
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">No orders found.</td></tr>'; 
+                return; 
+            }
+
+            keys.reverse().forEach(key => {
+                const o = adminData.orders[key];
+                
+                // NEW: Show images and detailed layout for ordered items
+                let itemsHtml = '';
+                if(o.items) {
+                    o.items.forEach(i => { 
+                        const itemImg = i.img ? `<img src="${i.img}" style="width:45px; height:55px; object-fit:cover; border-radius:4px; border:1px solid #eee;">` : '';
+                        itemsHtml += `
+                            <div style="display:flex; gap:12px; font-size:0.85rem; border-bottom:1px dashed #eee; padding-bottom:8px; margin-bottom:8px; align-items:center;">
+                                ${itemImg}
+                                <div style="line-height:1.4;">
+                                    <div style="font-weight:600; color:var(--primary);">${i.qty}x ${i.name}</div>
+                                    <div style="color:#666; font-size:0.8rem;">Size: <b>${i.size}</b> ${i.isWholesale ? '<span style="color:var(--success); font-weight:bold; font-size:0.75rem; margin-left:5px;">[Wholesale]</span>' : ''}</div>
+                                </div>
+                            </div>
+                        `; 
+                    });
+                }
+
+                let sColor = o.status === 'Pending' ? '#ffc107' : (o.status === 'Delivered' ? 'var(--success)' : (o.status === 'Cancelled' ? 'var(--danger)' : 'var(--info)'));
+                let subTotal = o.subtotal || o.total;
+                let delivery = o.delivery || 0;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${o.orderId || key}</strong><br><small style="color:#777;">${o.date || 'N/A'}</small></td>
+                        <td style="font-size:0.85rem;">
+                            <b>${o.customerName || 'N/A'}</b><br>
+                            ${o.customerPhone || 'N/A'}<br>
+                            <span style="background:#eee; padding:2px 5px; border-radius:3px; font-weight:bold; font-size:0.75rem;">${o.payMethod ? o.payMethod.toUpperCase() : 'COD'}</span>
+                        </td>
+                        <td>${itemsHtml}</td>
+                        <td style="font-size:0.85rem;">
+                            <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span> <span>Rs.${subTotal}</span></div>
+                            <div style="display:flex; justify-content:space-between; color:#777; margin-bottom:5px;"><span>Delivery:</span> <span>Rs.${delivery}</span></div>
+                            <div style="display:flex; justify-content:space-between; font-weight:bold; border-top:1px solid #ddd; padding-top:5px; color:var(--primary);"><span>Total:</span> <span>Rs.${o.total}</span></div>
+                        </td>
+                        <td>
+                            <select onchange="updateOrderStatus('${key}', this.value)" style="padding:8px 10px; border-radius:3px; background:${sColor}; color:#fff; border:none; outline:none; font-weight:bold; cursor:pointer; width:100%;">
+                                <option value="Pending" ${o.status==='Pending'?'selected':''}>Pending</option>
+                                <option value="Shipped" ${o.status==='Shipped'?'selected':''}>Shipped</option>
+                                <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
+                                <option value="Cancelled" ${o.status==='Cancelled'?'selected':''}>Cancelled</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.updateOrderStatus = function(id, newStatus) {
+            update(ref(db, 'orders/' + id), { status: newStatus }).then(() => showToast('Order Status Updated!'));
+        }
+
+        // --- UI HELPERS ---
+        window.switchTab = function(tabId, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-links li').forEach(l => l.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            el.classList.add('active');
+            if(window.innerWidth <= 900) toggleSidebar(); 
+        }
+
+        window.toggleSidebar = function() { document.getElementById('sidebar').classList.toggle('active'); }
+
+        window.openProductModal = function() {
+            document.getElementById('product-form').reset();
+            document.getElementById('p-id').value = '';
+            document.getElementById('upload-status').innerHTML = '';
+            document.getElementById('pm-title').innerText = "Add New Product";
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        window.openCategoryModal = function() {
+            document.getElementById('category-form').reset();
+            document.getElementById('c-id').value = '';
+            document.getElementById('cm-title').innerText = "Add Category";
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        window.closeModal = function(id) { document.getElementById(id).classList.remove('active'); }
+
+        window.showToast = function(msg) {
+            const t = document.getElementById("toast");
+            t.innerText = msg; t.classList.add("show");
+            setTimeout(() => t.classList.remove("show"), 3000);
+        }
+
+    </script>
+</body>
+</html>
